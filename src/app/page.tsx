@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import Image from "next/image";
 import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
@@ -110,4 +111,10 @@ export default function DashboardPage() {
       </footer>
     </div>
   );
+=======
+import HeroSection from "@/components/landing-page/hero/HeroSection";
+
+export default function HomePage() {
+  return <HeroSection />;
+>>>>>>> b65284de3a0eff0e1b2d7feb96c029cdb107be89
 }
