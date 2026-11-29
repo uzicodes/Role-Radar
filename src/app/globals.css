@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Monarch";
+  src: url("/fonts/Monarch.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --background: #122315;
+  --foreground: #F3EDE4;
+  --primary-green: #55DD4A;
+  --green-highlight: #55DD4A;
+  --deep-green: #122315;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-caveat: var(--font-caveat-family);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.font-monarch {
+  font-family: "Monarch", Arial, Helvetica, sans-serif;
+}
+
+@property --a {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes floo-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floo-underline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes floo-button-sweep {
+  0%,
+  60% {
+    left: -60%;
+  }
+
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes floo-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floo-border-rotate {
+  to {
+    --a: 360deg;
+  }
+}
+
+@keyframes floo-walk {
+  from {
+    transform: translate3d(var(--walk-from), 0, 0);
+  }
+
+  to {
+    transform: translate3d(var(--walk-to), 0, 0);
+  }
+}
+
+@keyframes floo-walker-bob {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -3px;
+  }
+}
+
+.floo-ambient-orb {
+  animation: floo-orb-spin 52s linear infinite;
+  background: conic-gradient(
+    from 180deg,
+    var(--green-highlight),
+    var(--primary-green),
+    var(--deep-green),
+    var(--green-highlight)
+  );
+  border-radius: 9999px;
+  filter: blur(150px);
+  height: 760px;
+  left: 50%;
+  margin-left: -450px;
+  opacity: 0.28;
+  position: absolute;
+  top: -260px;
+  width: 900px;
+  will-change: transform;
+}
+
+.floo-rise {
+  animation: floo-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.floo-underline-path {
+  animation: floo-underline-draw 1s 0.35s ease-out forwards;
+}
+
+.floo-composer-vignette {
+  isolation: isolate;
+}
+
+.floo-composer-vignette::before {
+  z-index: -1;
+}
+
+.floo-primary-button {
+  background: linear-gradient(
+    180deg,
+    var(--green-highlight) 0%,
+    var(--primary-green) 48%,
+    #66B800 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(164, 240, 2, 0.6),
+    0 16px 40px -12px rgba(164, 240, 2, 0.75);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+
+.floo-button-sheen {
+  animation: floo-button-sweep 4.5s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.5),
+    transparent
+  );
+  height: 180%;
+  left: -60%;
+  pointer-events: none;
+  position: absolute;
+  top: -40%;
+  transform: skewX(-20deg);
+  width: 42%;
+}
+
+.floo-composer-vignette::before {
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.88),
+    transparent
+  );
+  content: "";
+  inset: -72px -90px;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.floo-composer-border {
+  animation: floo-border-rotate 7s linear infinite;
+  background: conic-gradient(
+    from var(--a),
+    rgba(255, 255, 255, 0.12) 0deg,
+    rgba(255, 255, 255, 0.12) 62%,
+    var(--green-highlight) 76%,
+    var(--primary-green) 83%,
+    var(--deep-green) 88%,
+    rgba(255, 255, 255, 0.12) 92%
+  );
+}
+
+.floo-caret {
+  animation: floo-caret-blink 1s step-end infinite;
+}
+
+.floo-crowd-character {
+  left: 0;
+  position: absolute;
+}
+
+.floo-crowd-walker {
+  animation: floo-walk var(--walk-duration) linear infinite;
+  height: 100%;
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+.floo-crowd-art {
+  animation: floo-walker-bob 0.7s ease-in-out infinite alternate;
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.clerk-auth-page {
+  background: #00403a;
+}
+
+.clerk-auth-page [data-clerk-dev-mode-notice] {
+  display: none !important;
+}
+
+.clerk-auth-card {
+  border: 1px solid rgba(243, 237, 228, 0.22) !important;
+  background: rgba(0, 36, 32, 0.3) !important;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(243, 237, 228, 0.07) !important;
+}
+
+.clerk-auth-title,
+.clerk-auth-label {
+  color: #54dd4a !important;
+}
+
+.clerk-auth-subtitle,
+.clerk-auth-footer-text,
+.clerk-auth-divider-text {
+  color: #f3ede4 !important;
+}
+
+.clerk-auth-input {
+  border: 1px solid rgba(84, 221, 74, 0.24) !important;
+  background: rgba(0, 36, 32, 0.32) !important;
+  color: #f3ede4 !important;
+}
+
+.clerk-auth-input::placeholder {
+  color: rgba(243, 237, 228, 0.5) !important;
+}
+
+.clerk-auth-input:focus {
+  border-color: #54dd4a !important;
+  box-shadow: 0 0 0 3px rgba(84, 221, 74, 0.14) !important;
+}
+
+.clerk-auth-primary-button {
+  border: 1px solid rgba(84, 221, 74, 0.7) !important;
+  background: #54dd4a !important;
+  color: #00403a !important;
+  box-shadow: 0 8px 24px rgba(84, 221, 74, 0.2) !important;
+}
+
+.clerk-auth-primary-button:hover {
+  filter: brightness(1.08);
+}
+
+.clerk-auth-social-button {
+  border: 1px solid rgba(84, 221, 74, 0.22) !important;
+  background: rgba(243, 237, 228, 0.05) !important;
+  color: #f3ede4 !important;
+}
+
+.clerk-auth-social-button:hover {
+  background: rgba(243, 237, 228, 0.1) !important;
+}
+
+.clerk-auth-social-button-text,
+.clerk-auth-secondary {
+  color: #f3ede4 !important;
+}
+
+.clerk-auth-divider {
+  background: rgba(84, 221, 74, 0.2) !important;
+}
+
+.clerk-auth-footer {
+  background: transparent !important;
+}
+
+.clerk-auth-footer-link {
+  color: #54dd4a !important;
+}
+
+.clerk-auth-footer-link:hover {
+  color: #f3ede4 !important;
+}
+
+.clerk-auth-error {
+  color: #fda4af !important;
+}
+
+@media (max-width: 640px) {
+  .floo-ambient-orb {
+    margin-left: -350px;
+    width: 700px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .floo-crowd-walker {
+    animation: none !important;
+    transform: translate3d(var(--reduced-walk-x), 0, 0);
+  }
+
+  .floo-crowd-art {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,201 @@
+<div align="center">
+
+# Role-Radar
+
+**Automated job discovery, deduplication, and daily email digest platform.**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
+[![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?style=flat-square&logo=clerk)](https://clerk.com/)
+[![Resend](https://img.shields.io/badge/Email-Resend-000000?style=flat-square)](https://resend.com/)
+[![GitHub Actions](https://img.shields.io/badge/Cron-GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white)](https://github.com/features/actions)
+
+[Live Demo](#) · [Report Bug](https://github.com/uzicodes/role-radar/issues) · [Request Feature](https://github.com/uzicodes/role-radar/issues)
+
+</div>
+
+---
+
+## Overview
+
+**Role-Radar** eliminates the daily grind of manually checking multiple job boards. Users configure custom search radars—filtering by target role titles, tech stack keywords, work mode, and location—and automated background pipelines scrape, deduplicate, and deliver curated openings straight to their inbox every morning.
+
+### Key Capabilities
+- **Custom Search Radars:** Define role titles, required/excluded keywords, remote/hybrid filters, and target locations per radar profile.
+- **Automated Scraping Pipeline:** Scheduled GitHub Actions cron workflows trigger secure ingestion endpoints to fetch fresh postings across configured job sources.
+- **Smart Deduplication:** Normalizes job URLs and company/title signatures in PostgreSQL so users never receive repeat alerts for reposted roles.
+- **Daily Email Digests:** Clean, responsive HTML digests dispatched via **Resend** summarizing new matches since the previous run.
+- **Protected Dashboard:** Full user isolation and session management powered by **Clerk** (`src/proxy.ts` route protection) with instant radar management.
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Framework** | Next.js 16 (App Router) & React 19 | Full-stack web application, Server Actions, and API routes |
+| **Language** | TypeScript | End-to-end type safety across UI, cron endpoints, and DB queries |
+| **Styling** | Tailwind CSS | Responsive dark-mode UI and custom landing page animations |
+| **Authentication** | Clerk | Modal sign-in/sign-up flows, session management, and route protection |
+| **Database & ORM** | Neon PostgreSQL + Prisma | Relational persistence for users, radars, scraped jobs, and digest logs |
+| **Scheduling** | GitHub Actions | Automated daily cron triggers for scraping and email dispatch |
+| **Transactional Email** | Resend | High-deliverability daily job digest emails |
+| **Deployment** | Vercel | Edge/serverless hosting and preview deployments |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    A[GitHub Actions Cron] -->|Bearer CRON_SECRET| B[/api/cron/scrape]
+    B --> C[Job Source Scrapers]
+    C --> D[(Neon PostgreSQL\nvia Prisma)]
+    D -->|Deduplicate & Match| E[/api/cron/digest]
+    E -->|Render Digest| F[Resend API]
+    F --> G[User Inbox]
+    H[User Browser] -->|Clerk Auth| I[Next.js 16 Dashboard]
+    I <--> D
+```
+
+---
+
+## Project Structure
+
+```text
+role-radar/
+├── .github/
+│   └── workflows/
+│       └── daily-radar.yml        # Scheduled cron workflow for scraping & digests
+├── prisma/
+│   └── schema.prisma              # Database models (User, Radar, JobListing, DigestLog)
+├── public/                        # Static assets & SVGs
+├── src/
+│   ├── app/
+│   │   ├── (dashboard)/
+│   │   │   └── dashboard/         # Protected user dashboard & radar configuration
+│   │   ├── api/
+│   │   │   ├── cron/              # Secured cron endpoints (scrape & digest dispatch)
+│   │   │   └── webhooks/          # Clerk user sync webhooks
+│   │   ├── layout.tsx             # Root layout with ClerkProvider & fonts
+│   │   └── page.tsx               # Public landing page
+│   ├── components/
+│   │   ├── landing-page/          # Hero section, navbar, prompt composer, crowd canvas
+│   │   └── ui/                    # Reusable UI primitives
+│   ├── lib/
+│   │   ├── prisma.ts              # Singleton Prisma client
+│   │   ├── resend.ts              # Email client & digest templates
+│   │   └── scrapers/              # Modular job source parsers & deduplicators
+│   └── proxy.ts                   # Next.js 16 Clerk route protection middleware
+├── .env.example                   # Environment variable template
+├── next.config.ts                 # Next.js configuration
+├── package.json
+└── tsconfig.json
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js** `20.x` or later
+- **npm** / **pnpm** / **bun**
+- Accounts for [Neon](https://neon.tech/), [Clerk](https://clerk.com/), and [Resend](https://resend.com/)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/uzicodes/role-radar.git
+cd role-radar
+```
+
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env.local` and fill in your credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+```env
+# Database (Neon PostgreSQL)
+DATABASE_URL="postgresql://user:password@ep-host.region.aws.neon.tech/neondb?sslmode=require"
+
+# Authentication (Clerk)
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
+CLERK_SECRET_KEY="sk_test_..."
+NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL="/dashboard"
+NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL="/dashboard"
+
+# Email Delivery (Resend)
+RESEND_API_KEY="re_..."
+EMAIL_FROM="Role-Radar <digest@yourdomain.com>"
+
+# Cron Endpoint Security
+CRON_SECRET="your-strong-random-secret-token"
+APP_URL="http://localhost:3000"
+```
+
+### 4. Push Database Schema
+Generate the Prisma client and sync the schema with your Neon PostgreSQL database:
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+### 5. Run the Development Server
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Automated Cron Pipeline
+
+Role-Radar uses **GitHub Actions** to run scheduled scraping and email digest jobs without requiring paid serverless cron tiers.
+
+1. Add `APP_URL` (your deployed Vercel URL) and `CRON_SECRET` to your GitHub repository under **Settings → Secrets and variables → Actions**.
+2. The workflow in `.github/workflows/daily-radar.yml` triggers daily on schedule (or manually via `workflow_dispatch`) and calls your protected API routes:
+
+```bash
+curl -X POST "$APP_URL/api/cron/scrape" \
+  -H "Authorization: Bearer $CRON_SECRET"
+```
+
+---
+
+## Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts the Next.js development server on port `3000` |
+| `npm run build` | Generates Prisma client and builds the production bundle |
+| `npm run start` | Runs the compiled production server |
+| `npm run lint` | Runs ESLint across the codebase |
+| `npx prisma studio` | Opens Prisma Studio to inspect database records locally |
+| `npx tsc --noEmit` | Runs strict TypeScript type checking without emitting files |
+
+---
+
+## Contributing
+
+Contributions, issues, and feature requests are welcome:
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/new-job-source`).
+3. Commit your changes (`git commit -m "feat: add remoteok job parser"`).
+4. Push to the branch (`git push origin feature/new-job-source`).
+5. Open a Pull Request against `main`.
+
+---
+
+## License
+
+Distributed under the MIT License. See `LICENSE` for more information.
