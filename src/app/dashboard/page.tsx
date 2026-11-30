@@ -2,6 +2,7 @@ import Image from "next/image";
 import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
 import JobsInbox from "@/components/JobsInbox";
+import ByokSettingsCard from "@/components/dashboard/ByokSettingsCard";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/currentUser";
 
@@ -55,9 +56,22 @@ async function JobsContent() {
   return <JobsInbox jobs={jobs} />;
 }
 
-async function CurrentUserSync() {
-  await syncCurrentUser();
-  return null;
+async function ByokSettings() {
+  const user = await syncCurrentUser();
+  if (!user) return null;
+
+  const settings = await prisma.user.findUnique({
+    where: { clerkUserId: user.clerkUserId },
+    select: { aiProvider: true, keyLastFour: true },
+  });
+  if (!settings) return null;
+
+  return (
+    <ByokSettingsCard
+      currentProvider={settings.aiProvider}
+      keyLastFour={settings.keyLastFour}
+    />
+  );
 }
 
 export default function DashboardPage() {
@@ -88,9 +102,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         <Suspense fallback={null}>
-          <CurrentUserSync />
+          <ByokSettings />
         </Suspense>
         <Suspense fallback={<JobsSkeleton />}>
           <JobsContent />
