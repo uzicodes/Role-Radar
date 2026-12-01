@@ -47,6 +47,8 @@ export const TARGET_URLS: string[] = [
   "https://www.raktch.com/careers/#open-positions",
   "https://www.ontiktechnology.com/career",
   "https://shohozsoftware.com/career/",
+  "https://konasl.com/careers#openings",
+  "https://makeitorange.com.bd/career",
 
 
 ];

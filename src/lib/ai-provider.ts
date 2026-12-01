@@ -14,7 +14,38 @@ const PROVIDER_LABELS: Record<AiProvider, string> = {
   [AiProvider.DEEPSEEK]: "DeepSeek",
 };
 
+interface OpenAiCompatibleConfig {
+  url: string;
+  model: string;
+  maxTokensKey: "max_tokens" | "max_completion_tokens";
+}
+
+const OPENAI_COMPATIBLE_PROVIDERS: Record<
+  Exclude<AiProvider, "GEMINI">,
+  OpenAiCompatibleConfig
+> = {
+  [AiProvider.OPENROUTER]: {
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    model: "openai/gpt-4o-mini",
+    maxTokensKey: "max_tokens",
+  },
+  [AiProvider.OPENAI]: {
+    url: "https://api.openai.com/v1/chat/completions",
+    model: "gpt-4o-mini",
+    maxTokensKey: "max_completion_tokens",
+  },
+  [AiProvider.DEEPSEEK]: {
+    url: "https://api.deepseek.com/chat/completions",
+    model: "deepseek-chat",
+    maxTokensKey: "max_tokens",
+  },
+};
+
+const GEMINI_GENERATE_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+
 const VALIDATION_TIMEOUT_MS = 15_000;
+const COMPLETION_TIMEOUT_MS = 25_000;
 
 export class ProviderKeyValidationError extends Error {
   constructor(message: string) {
@@ -23,8 +54,29 @@ export class ProviderKeyValidationError extends Error {
   }
 }
 
+export class ProviderRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ProviderRequestError";
+  }
+}
+
+export interface GenerateProviderCompletionOptions {
+  provider: AiProvider;
+  apiKey: string;
+  systemPrompt?: string;
+  userPrompt: string;
+  maxTokens?: number;
+  temperature?: number;
+  timeoutMs?: number;
+}
+
 export function isAiProvider(value: unknown): value is AiProvider {
   return typeof value === "string" && PROVIDERS.some((provider) => provider === value);
+}
+
+export function getProviderLabel(provider: AiProvider): string {
+  return PROVIDER_LABELS[provider];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,11 +102,11 @@ function getErrorDetails(body: unknown): string {
     .toLowerCase();
 }
 
-function providerError(
+function formatProviderErrorMessage(
   provider: AiProvider,
   status: number,
   body: unknown,
-): ProviderKeyValidationError {
+): string {
   const label = PROVIDER_LABELS[provider];
   const details = getErrorDetails(body);
 
@@ -64,40 +116,31 @@ function providerError(
       details,
     )
   ) {
-    return new ProviderKeyValidationError(
-      `${label} reports that this key has no available quota or balance.`,
-    );
+    return `${label} reports that this key has no available quota or balance.`;
   }
 
   if (status === 401 || status === 400) {
-    return new ProviderKeyValidationError(
-      `The ${label} API key was rejected. Check the key and try again.`,
-    );
+    return `The ${label} API key was rejected. Check the key and try again.`;
   }
 
   if (status === 403) {
-    return new ProviderKeyValidationError(
-      `This ${label} API key does not have permission to make requests.`,
-    );
+    return `This ${label} API key does not have permission to make requests.`;
   }
 
   if (status === 429) {
-    return new ProviderKeyValidationError(
-      `${label} rate-limited the validation request. Wait a moment and try again.`,
-    );
+    return `${label} rate-limited the request. Wait a moment and try again.`;
   }
 
-  return new ProviderKeyValidationError(
-    `${label} could not complete the validation request (HTTP ${status}).`,
-  );
+  return `${label} could not complete the request (HTTP ${status}).`;
 }
 
-async function sendValidationRequest(
+async function postProviderJson(
   provider: AiProvider,
   url: string,
   body: unknown,
   headers: Record<string, string>,
-): Promise<void> {
+  timeoutMs: number,
+): Promise<unknown> {
   let response: Response;
 
   try {
@@ -108,20 +151,126 @@ async function sendValidationRequest(
         ...headers,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(VALIDATION_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     const message =
       error instanceof Error && error.name === "TimeoutError"
-        ? "The validation request timed out."
-        : "Could not reach the provider to validate this key.";
-    throw new ProviderKeyValidationError(message);
+        ? `The ${PROVIDER_LABELS[provider]} request timed out.`
+        : `Could not reach ${PROVIDER_LABELS[provider]}.`;
+    throw new ProviderRequestError(message);
   }
 
   const payload = await readJson(response);
   if (!response.ok) {
-    throw providerError(provider, response.status, payload);
+    throw new ProviderRequestError(
+      formatProviderErrorMessage(provider, response.status, payload),
+    );
   }
+
+  return payload;
+}
+
+function buildProviderRequest(options: {
+  provider: AiProvider;
+  apiKey: string;
+  systemPrompt?: string;
+  userPrompt: string;
+  maxTokens: number;
+  temperature: number;
+  jsonMode?: boolean;
+}): { url: string; body: unknown; headers: Record<string, string> } {
+  const {
+    provider,
+    apiKey,
+    systemPrompt,
+    userPrompt,
+    maxTokens,
+    temperature,
+    jsonMode = false,
+  } = options;
+
+  if (provider === AiProvider.GEMINI) {
+    return {
+      url: GEMINI_GENERATE_URL,
+      headers: { "x-goog-api-key": apiKey },
+      body: {
+        ...(systemPrompt
+          ? { systemInstruction: { parts: [{ text: systemPrompt }] } }
+          : {}),
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          maxOutputTokens: maxTokens,
+          temperature,
+          ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+        },
+      },
+    };
+  }
+
+  const config = OPENAI_COMPATIBLE_PROVIDERS[provider];
+  const messages = [
+    ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+    { role: "user", content: userPrompt },
+  ];
+
+  return {
+    url: config.url,
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: {
+      model: config.model,
+      messages,
+      [config.maxTokensKey]: maxTokens,
+      temperature,
+      stream: false,
+    },
+  };
+}
+
+function extractOpenAiText(payload: unknown): string {
+  if (!isRecord(payload) || !Array.isArray(payload.choices)) {
+    return "";
+  }
+
+  const firstChoice = payload.choices[0];
+  if (!isRecord(firstChoice) || !isRecord(firstChoice.message)) {
+    return "";
+  }
+
+  const content = firstChoice.message.content;
+  if (typeof content === "string") {
+    return content.trim();
+  }
+
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => (isRecord(part) && typeof part.text === "string" ? part.text : ""))
+      .join("")
+      .trim();
+  }
+
+  return "";
+}
+
+function extractGeminiText(payload: unknown): string {
+  if (!isRecord(payload) || !Array.isArray(payload.candidates)) {
+    return "";
+  }
+
+  const firstCandidate = payload.candidates[0];
+  if (!isRecord(firstCandidate) || !isRecord(firstCandidate.content)) {
+    return "";
+  }
+
+  const parts = firstCandidate.content.parts;
+  if (!Array.isArray(parts)) {
+    return "";
+  }
+
+  return parts
+    .map((part) => (isRecord(part) && typeof part.text === "string" ? part.text : ""))
+    .join("")
+    .trim();
 }
 
 export async function validateProviderKey(
@@ -137,58 +286,83 @@ export async function validateProviderKey(
     throw new ProviderKeyValidationError("Enter an API key.");
   }
 
-  const message = [{ role: "user", content: "Reply with OK." }];
+  const request = buildProviderRequest({
+    provider,
+    apiKey,
+    userPrompt: "Reply with OK.",
+    maxTokens: 1,
+    temperature: 0,
+  });
 
-  switch (provider) {
-    case AiProvider.OPENROUTER:
-      await sendValidationRequest(
-        provider,
-        "https://openrouter.ai/api/v1/chat/completions",
-        {
-          model: "openai/gpt-4o-mini",
-          messages: message,
-          max_tokens: 1,
-          stream: false,
-        },
-        { Authorization: `Bearer ${apiKey}` },
-      );
-      return;
-    case AiProvider.GEMINI:
-      await sendValidationRequest(
-        provider,
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        {
-          contents: [{ parts: [{ text: "Reply with OK." }] }],
-          generationConfig: { maxOutputTokens: 1, temperature: 0 },
-        },
-        { "x-goog-api-key": apiKey },
-      );
-      return;
-    case AiProvider.OPENAI:
-      await sendValidationRequest(
-        provider,
-        "https://api.openai.com/v1/chat/completions",
-        {
-          model: "gpt-4o-mini",
-          messages: message,
-          max_completion_tokens: 1,
-          stream: false,
-        },
-        { Authorization: `Bearer ${apiKey}` },
-      );
-      return;
-    case AiProvider.DEEPSEEK:
-      await sendValidationRequest(
-        provider,
-        "https://api.deepseek.com/chat/completions",
-        {
-          model: "deepseek-chat",
-          messages: message,
-          max_tokens: 1,
-          stream: false,
-        },
-        { Authorization: `Bearer ${apiKey}` },
-      );
-      return;
+  try {
+    await postProviderJson(
+      provider,
+      request.url,
+      request.body,
+      request.headers,
+      VALIDATION_TIMEOUT_MS,
+    );
+  } catch (error) {
+    if (error instanceof ProviderRequestError) {
+      throw new ProviderKeyValidationError(error.message);
+    }
+    throw error;
   }
+}
+
+/**
+ * Executes a text completion request using the user's configured BYOK AI provider.
+ */
+export async function generateProviderCompletion(
+  options: GenerateProviderCompletionOptions,
+): Promise<string> {
+  const {
+    provider,
+    apiKey: rawKey,
+    systemPrompt,
+    userPrompt,
+    maxTokens = 1400,
+    temperature = 0.2,
+    timeoutMs = COMPLETION_TIMEOUT_MS,
+  } = options;
+
+  if (!isAiProvider(provider)) {
+    throw new ProviderRequestError("Unsupported AI provider.");
+  }
+
+  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
+  if (!apiKey) {
+    throw new ProviderRequestError("Missing API key.");
+  }
+
+  const request = buildProviderRequest({
+    provider,
+    apiKey,
+    systemPrompt,
+    userPrompt,
+    maxTokens,
+    temperature,
+    jsonMode: true,
+  });
+
+  const payload = await postProviderJson(
+    provider,
+    request.url,
+    request.body,
+    request.headers,
+    timeoutMs,
+  );
+
+  const text =
+    provider === AiProvider.GEMINI
+      ? extractGeminiText(payload)
+      : extractOpenAiText(payload);
+
+  if (!text) {
+    throw new ProviderRequestError(
+      `${PROVIDER_LABELS[provider]} returned an empty response.`,
+    );
+  }
+
+  return text;
 }
