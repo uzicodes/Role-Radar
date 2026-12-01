@@ -54,7 +54,7 @@ export default function FaqSection() {
     <section
       id="faq"
       aria-labelledby={`${baseId}-heading`}
-      className="relative scroll-mt-24 border-t border-white/10 bg-[#09090B] py-24 text-white"
+      className="relative scroll-mt-24 bg-[#09090B] py-16 text-white sm:py-24"
     >
       <div
         aria-hidden="true"

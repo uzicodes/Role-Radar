@@ -1,8 +1,10 @@
 import WalkingCrowd from "./WalkingCrowd";
+import Navbar from "./navbar";
 
 export default function HeroSection() {
   return (
-    <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#00403A]">
+    <main className="relative isolate min-h-screen w-full overflow-hidden bg-[#00403A]">
+      <Navbar />
       <section
         aria-labelledby="hero-heading"
         className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center px-6 pt-[18vh] text-center"
@@ -30,6 +32,6 @@ export default function HeroSection() {
         </p>
       </section>
       <WalkingCrowd />
-    </div>
+    </main>
   );
 }

@@ -6,7 +6,6 @@ import {
   BugReportModalProvider,
   BugReportTrigger,
 } from "@/components/landing-page/BugReportModal";
-import SmoothNavLink from "@/components/landing-page/hero/SmoothNavLink";
 
 const navigationTextStyle = {
   fontFamily: "Graphik, sans-serif",
@@ -49,14 +48,13 @@ export default function Navbar() {
             >
               HOW IT WORK&apos;S
             </Link>
-            <SmoothNavLink
+            <Link
               className="transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
-              href="/#faq"
+              href="/faq"
               style={navigationTextStyle}
-              targetId="faq"
             >
               FAQs
-            </SmoothNavLink>
+            </Link>
             <Link
               className="transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
               href="/#contacts"
@@ -73,13 +71,12 @@ export default function Navbar() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <SmoothNavLink
+            <Link
               className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#566053] px-2.5 text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A] md:hidden"
-              href="/#faq"
-              targetId="faq"
+              href="/faq"
             >
               FAQs
-            </SmoothNavLink>
+            </Link>
             <BugReportTrigger
               className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#566053] px-2.5 text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A] md:hidden"
             >
