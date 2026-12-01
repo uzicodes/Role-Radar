@@ -22,6 +22,10 @@
   --font-caveat: var(--font-caveat-family);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
