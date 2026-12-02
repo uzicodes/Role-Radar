@@ -11,6 +11,14 @@ export interface RadarPreferences {
   keywords?: string[];
   locations?: string[];
   remoteOnly?: boolean;
+  radars?: RadarRule[];
+}
+
+export interface RadarRule {
+  title: string;
+  keywords: string[];
+  locations: string[];
+  remoteOnly: boolean;
 }
 
 export interface CandidateJob {
@@ -58,7 +66,8 @@ function hasCustomPreferences(preferences?: RadarPreferences): boolean {
     preferences.remoteOnly ||
       preferences.targetTitles?.length ||
       preferences.keywords?.length ||
-      preferences.locations?.length,
+      preferences.locations?.length ||
+      preferences.radars?.length,
   );
 }
 
@@ -68,7 +77,7 @@ function normalizeTerms(terms?: string[]): string[] {
     .filter(Boolean);
 }
 
-function scoreCandidateJob(
+function scoreSingleCandidateJob(
   job: CandidateJob,
   preferences: RadarPreferences,
 ): { matched: boolean; score: number } {
@@ -123,6 +132,29 @@ function scoreCandidateJob(
   return { matched: hasFilterMatch, score };
 }
 
+function scoreCandidateJob(
+  job: CandidateJob,
+  preferences: RadarPreferences,
+): { matched: boolean; score: number } {
+  if (!preferences.radars?.length) {
+    return scoreSingleCandidateJob(job, preferences);
+  }
+
+  const matches = preferences.radars
+    .map((radar) =>
+      scoreSingleCandidateJob(job, {
+        targetTitles: [radar.title],
+        keywords: radar.keywords,
+        locations: radar.locations,
+        remoteOnly: radar.remoteOnly,
+      }),
+    )
+    .filter((match) => match.matched)
+    .sort((a, b) => b.score - a.score);
+
+  return matches[0] ?? { matched: false, score: 0 };
+}
+
 /**
  * Applies lightweight keyword/location pre-filtering and caps candidate jobs
  * to keep BYOK token usage and latency bounded.
@@ -148,8 +180,11 @@ export function selectCandidateJobs<T extends CandidateJob>(
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map((entry) => entry.job);
 
-  // If strict keyword filtering yielded zero matches, keep the top general jobs
-  // so digests remain informative when preferences are broad/exploratory.
+  if (scored.length === 0 && preferences?.radars?.length) {
+    return [];
+  }
+
+  // Keep the top general jobs for broad, non-radar preferences.
   return (scored.length > 0 ? scored : jobs).slice(0, limit);
 }
 
@@ -183,6 +218,12 @@ function buildPrompts(
       keywords: preferences.keywords ?? [],
       locations: preferences.locations ?? [],
       remoteOnly: Boolean(preferences.remoteOnly),
+      radars: (preferences.radars ?? []).map((radar) => ({
+        title: radar.title,
+        keywords: radar.keywords,
+        locations: radar.locations,
+        remoteOnly: radar.remoteOnly,
+      })),
     },
     candidateJobs: compactJobs,
   });
@@ -260,7 +301,11 @@ export async function matchJobsForUser<T extends CandidateJob>({
   preferences?: RadarPreferences;
   candidateJobs: T[];
 }): Promise<JobMatchResult<T>> {
-  const cappedCandidates = candidateJobs.slice(0, MAX_CANDIDATE_JOBS);
+  const cappedCandidates = selectCandidateJobs(
+    candidateJobs,
+    preferences,
+    MAX_CANDIDATE_JOBS,
+  );
 
   if (cappedCandidates.length === 0) {
     return { jobs: [], mode: "keyword" };

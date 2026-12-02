@@ -2,7 +2,7 @@
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { headers } from "next/headers";
-import { resend } from "@/lib/resend";
+import { getResendFromAddress, resend } from "@/lib/resend";
 
 const BUG_CATEGORIES = [
   "UI / Visual",
@@ -223,10 +223,7 @@ export async function submitBugReport(
     process.env.BUG_REPORT_EMAIL?.trim() ||
     process.env.EMAIL_FROM?.trim() ||
     "utsho8chowdhury@gmail.com";
-  const fromAddress =
-    process.env.EMAIL_FROM?.trim() ||
-    process.env.RESEND_FROM_EMAIL?.trim() ||
-    "RoleRadar <onboarding@resend.dev>";
+  const fromAddress = getResendFromAddress();
 
   const reporterContact = rawEmail || accountEmail || null;
   const pageUrl = sanitizePageUrl(input?.pageUrl);

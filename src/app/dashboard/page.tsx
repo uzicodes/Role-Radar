@@ -3,6 +3,7 @@ import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
 import JobsInbox from "@/components/JobsInbox";
 import ByokSettingsCard from "@/components/dashboard/ByokSettingsCard";
+import RadarsCard from "@/components/dashboard/RadarsCard";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/currentUser";
 
@@ -74,6 +75,26 @@ async function ByokSettings() {
   );
 }
 
+async function RadarsSettings() {
+  const user = await syncCurrentUser();
+  if (!user) return null;
+
+  const radars = await prisma.radar.findMany({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      keywords: true,
+      locations: true,
+      remoteOnly: true,
+      isActive: true,
+    },
+  });
+
+  return <RadarsCard radars={radars} />;
+}
+
 export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#00403A] text-[#A4F002] flex flex-col font-sans selection:bg-[#A4F002]/30 selection:text-[#A4F002]">
@@ -103,6 +124,9 @@ export default function DashboardPage() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+        <Suspense fallback={null}>
+          <RadarsSettings />
+        </Suspense>
         <Suspense fallback={null}>
           <ByokSettings />
         </Suspense>

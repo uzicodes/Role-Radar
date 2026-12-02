@@ -134,7 +134,9 @@ NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL="/dashboard"
 
 # Email Delivery (Resend)
 RESEND_API_KEY="re_..."
-EMAIL_FROM="Role-Radar <digest@yourdomain.com>"
+RESEND_FROM_EMAIL="RoleRadar <digest@yourdomain.com>"
+# Optional legacy fallback; RESEND_FROM_EMAIL takes precedence.
+EMAIL_FROM=""
 
 # Cron Endpoint Security
 CRON_SECRET="your-strong-random-secret-token"

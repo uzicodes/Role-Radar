@@ -2,12 +2,13 @@ import { AiProvider } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import {
-  DEFAULT_RADAR_PREFERENCES,
   MAX_CANDIDATE_JOBS,
   matchJobsForUser,
   selectCandidateJobs,
   type CandidateJob,
   type MatchedJob,
+  type RadarRule,
+  type RadarPreferences,
   type UserMatchCredentials,
 } from "@/lib/ai-matcher";
 import { getProviderLabel } from "@/lib/ai-provider";
@@ -17,17 +18,20 @@ import {
   type RoleCategory,
 } from "@/lib/categorizeRole";
 import { prisma } from "@/lib/prisma";
+import { getResendFromAddress } from "@/lib/resend";
 
 const USER_BATCH_SIZE = 5;
 
 interface DigestRecipient extends UserMatchCredentials {
   id: string;
   email: string;
+  radars: RadarRule[];
 }
 
 interface DigestSendOutcome {
   userId: string;
   mode: "ai" | "keyword";
+  candidateCount: number;
   emailId?: string;
 }
 
@@ -246,20 +250,26 @@ function buildDigestEmailHtml<T extends CandidateJob>({
 
 async function processUserDigest<T extends CandidateJob>({
   recipient,
-  candidateJobs,
+  jobs,
   todayString,
   resend,
   fromAddress,
 }: {
   recipient: DigestRecipient;
-  candidateJobs: T[];
+  jobs: T[];
   todayString: string;
   resend: Resend;
   fromAddress: string;
 }): Promise<DigestSendOutcome> {
+  const preferences: RadarPreferences = { radars: recipient.radars };
+  const candidateJobs = selectCandidateJobs(
+    jobs,
+    preferences,
+    MAX_CANDIDATE_JOBS,
+  );
   const matchResult = await matchJobsForUser({
     user: recipient,
-    preferences: DEFAULT_RADAR_PREFERENCES,
+    preferences,
     candidateJobs,
   });
 
@@ -292,6 +302,7 @@ async function processUserDigest<T extends CandidateJob>({
   return {
     userId: recipient.id,
     mode: matchResult.mode,
+    candidateCount: candidateJobs.length,
     emailId: data?.id,
   };
 }
@@ -341,10 +352,46 @@ export async function GET(request: Request) {
 
     // 4. Verify Resend configuration
     const resendApiKey = process.env.RESEND_API_KEY;
-    const alertEmail = process.env.ALERT_EMAIL?.trim();
-    const fromAddress =
-      process.env.RESEND_FROM_EMAIL?.trim() ||
-      "RoleRadar <onboarding@resend.dev>";
+    // 5. Load only users with active radars and their BYOK credentials.
+    const users = await prisma.user.findMany({
+      where: { radars: { some: { isActive: true } } },
+      select: {
+        id: true,
+        email: true,
+        aiProvider: true,
+        encryptedApiKey: true,
+        iv: true,
+        authTag: true,
+        radars: {
+          where: { isActive: true },
+          select: {
+            title: true,
+            keywords: true,
+            locations: true,
+            remoteOnly: true,
+          },
+        },
+      },
+    });
+
+    const recipients: DigestRecipient[] = users.filter(
+      (user) => user.radars.length > 0,
+    );
+
+    if (recipients.length === 0) {
+      console.log("[Daily Digest] No users have active radars; skipping dispatch.");
+      return NextResponse.json({
+        success: true,
+        message: "No active radar recipients",
+        count: jobs.length,
+        candidateCount: 0,
+        recipients: 0,
+        sentCount: 0,
+        failedCount: 0,
+        aiMatchedCount: 0,
+        keywordFallbackCount: 0,
+      });
+    }
 
     if (!resendApiKey) {
       console.error("[Daily Digest] Missing RESEND_API_KEY environment variable.");
@@ -357,54 +404,7 @@ export async function GET(request: Request) {
       );
     }
 
-    // 5. Load all users with their BYOK credentials; fall back to ALERT_EMAIL if none exist
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        aiProvider: true,
-        encryptedApiKey: true,
-        iv: true,
-        authTag: true,
-      },
-    });
-
-    const recipients: DigestRecipient[] =
-      users.length > 0
-        ? users
-        : alertEmail
-          ? [
-              {
-                id: "alert-email-fallback",
-                email: alertEmail,
-                aiProvider: null,
-                encryptedApiKey: null,
-                iv: null,
-                authTag: null,
-              },
-            ]
-          : [];
-
-    if (recipients.length === 0) {
-      console.error(
-        "[Daily Digest] No registered users found and ALERT_EMAIL is missing.",
-      );
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "No digest recipients configured (no users in DB and ALERT_EMAIL missing)",
-        },
-        { status: 500 },
-      );
-    }
-
-    // 6. Cap candidate jobs to top 10-15 SQL-matched roles for AI latency/token efficiency
-    const candidateJobs = selectCandidateJobs(
-      jobs,
-      DEFAULT_RADAR_PREFERENCES,
-      MAX_CANDIDATE_JOBS,
-    );
+    const fromAddress = getResendFromAddress();
 
     const resend = new Resend(resendApiKey);
     const batches = chunkArray(recipients, USER_BATCH_SIZE);
@@ -413,15 +413,16 @@ export async function GET(request: Request) {
     let failedCount = 0;
     let aiMatchedCount = 0;
     let keywordFallbackCount = 0;
+    let candidateCount = 0;
     let firstEmailId: string | undefined;
 
-    // 7. Process recipients concurrently in bounded batches using Promise.allSettled()
+    // 6. Filter each user's candidate pool and match independently.
     for (const batch of batches) {
       const results = await Promise.allSettled(
         batch.map((recipient) =>
           processUserDigest({
             recipient,
-            candidateJobs,
+            jobs,
             todayString,
             resend,
             fromAddress,
@@ -435,6 +436,7 @@ export async function GET(request: Request) {
           if (!firstEmailId && result.value.emailId) {
             firstEmailId = result.value.emailId;
           }
+          candidateCount += result.value.candidateCount;
           if (result.value.mode === "ai") {
             aiMatchedCount += 1;
           } else {
@@ -473,7 +475,7 @@ export async function GET(request: Request) {
           ? "Digest email batch completed"
           : "No new jobs found today; status email batch completed",
       count: jobs.length,
-      candidateCount: candidateJobs.length,
+      candidateCount,
       recipients: recipients.length,
       sentCount,
       failedCount,
