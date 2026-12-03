@@ -21,32 +21,34 @@ enum AiProvider {
 }
 
 model User {
-  id              String      @id @default(cuid())
-  clerkUserId     String      @unique
-  email           String      @unique
-  name            String?
-  role            Role        @default(USER)
-  aiProvider      AiProvider?
-  encryptedApiKey String?     @db.Text
-  iv              String?
-  authTag         String?
-  keyLastFour     String?     @db.VarChar(4)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  radars          Radar[]
+  id                    String      @id @default(cuid())
+  clerkUserId           String      @unique
+  email                 String      @unique
+  name                  String?
+  role                  Role        @default(USER)
+  aiProvider            AiProvider?
+  encryptedApiKey       String?     @db.Text
+  iv                    String?
+  authTag               String?
+  keyLastFour           String?     @db.VarChar(4)
+  lastTestRadarDigestAt DateTime?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  radars                Radar[]
 }
 
 model Radar {
-  id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title      String
-  keywords   String[]
-  locations  String[]
-  remoteOnly Boolean  @default(false)
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  keywords        String[]
+  excludeKeywords String[] @default([])
+  locations       String[]
+  remoteOnly      Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([userId, isActive])
 }
@@ -54,6 +56,7 @@ model Radar {
 model Job {
   id                 String   @id @default(cuid())
   title              String
+  description        String?  @db.Text
   company            String
   location           String?
   salary             String?

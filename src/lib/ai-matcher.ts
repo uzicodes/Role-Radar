@@ -17,6 +17,7 @@ export interface RadarPreferences {
 export interface RadarRule {
   title: string;
   keywords: string[];
+  excludeKeywords?: string[];
   locations: string[];
   remoteOnly: boolean;
 }
@@ -24,6 +25,7 @@ export interface RadarRule {
 export interface CandidateJob {
   id: string;
   title: string;
+  description?: string | null;
   company: string;
   location: string | null;
   salary: string | null;
@@ -141,14 +143,20 @@ function scoreCandidateJob(
   }
 
   const matches = preferences.radars
-    .map((radar) =>
-      scoreSingleCandidateJob(job, {
-        targetTitles: [radar.title],
-        keywords: radar.keywords,
-        locations: radar.locations,
-        remoteOnly: radar.remoteOnly,
-      }),
-    )
+    .map((radar) => {
+      const searchableText = `${job.title} ${job.description ?? ""}`.toLowerCase();
+      const excluded = normalizeTerms(radar.excludeKeywords).some((term) =>
+        searchableText.includes(term),
+      );
+      return excluded
+        ? { matched: false, score: 0 }
+        : scoreSingleCandidateJob(job, {
+            targetTitles: [radar.title],
+            keywords: radar.keywords,
+            locations: radar.locations,
+            remoteOnly: radar.remoteOnly,
+          });
+    })
     .filter((match) => match.matched)
     .sort((a, b) => b.score - a.score);
 
@@ -221,6 +229,7 @@ function buildPrompts(
       radars: (preferences.radars ?? []).map((radar) => ({
         title: radar.title,
         keywords: radar.keywords,
+        excludeKeywords: radar.excludeKeywords,
         locations: radar.locations,
         remoteOnly: radar.remoteOnly,
       })),

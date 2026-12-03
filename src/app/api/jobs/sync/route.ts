@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 type IncomingJob = Record<string, unknown> & {
+  description?: string | null;
   experienceRequired?: string | null;
 };
 
@@ -34,10 +35,14 @@ function isIncomingJob(job: unknown): job is IncomingJob {
   }
 
   const experienceRequired = (job as Record<string, unknown>).experienceRequired;
+  const description = (job as Record<string, unknown>).description;
   return (
-    experienceRequired === undefined ||
-    experienceRequired === null ||
-    typeof experienceRequired === 'string'
+    (description === undefined ||
+      description === null ||
+      (typeof description === 'string' && description.length <= 20000)) &&
+    (experienceRequired === undefined ||
+      experienceRequired === null ||
+      typeof experienceRequired === 'string')
   );
 }
 
@@ -143,6 +148,10 @@ export async function POST(req: Request) {
 
       const newJobs = jobs.map((job: IncomingJob) => ({
         title: String(job.title),
+        description:
+          typeof job.description === 'string'
+            ? job.description.slice(0, 20000)
+            : null,
         company: String(job.company),
         location: job.location ? String(job.location) : null,
         salary: job.salary ? String(job.salary) : null,

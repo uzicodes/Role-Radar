@@ -49,6 +49,7 @@ function formatAtsJobs(jobs: RawScrapedJob[]): string {
 // Interface matching the Prisma schema and Next.js /api/jobs/sync endpoint
 interface ScrapedJob {
   title: string;
+  description?: string | null;
   company: string;
   location?: string | null;
   salary?: string | null;
@@ -277,6 +278,7 @@ Analyze the provided webpage content and extract all qualifying job postings int
 You MUST output ONLY a JSON object containing a "jobs" array.
 Each job object in the array must strictly match this schema:
 - "title": (string) Exact job title (e.g. "Software Engineer")
+- "description": (string or null) A concise description of the role when available
 - "company": (string) Hiring company name (infer from context or domain)
 - "location": (string or null) Job location (e.g. "Remote", "Dhaka, Bangladesh"), or null if not found
 - "salary": (string or null) Salary or compensation range if mentioned, otherwise null
@@ -292,6 +294,7 @@ Expected Format:
   "jobs": [
     {
       "title": "Senior Backend Engineer",
+      "description": "Build and maintain backend services using TypeScript and PostgreSQL.",
       "company": "Brain Station 23",
       "location": "Dhaka, Bangladesh",
       "salary": "BDT 120,000 - 150,000",

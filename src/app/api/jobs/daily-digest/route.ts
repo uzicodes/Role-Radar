@@ -367,6 +367,7 @@ export async function GET(request: Request) {
           select: {
             title: true,
             keywords: true,
+            excludeKeywords: true,
             locations: true,
             remoteOnly: true,
           },

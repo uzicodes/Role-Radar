@@ -86,6 +86,7 @@ async function RadarsSettings() {
       id: true,
       title: true,
       keywords: true,
+      excludeKeywords: true,
       locations: true,
       remoteOnly: true,
       isActive: true,
