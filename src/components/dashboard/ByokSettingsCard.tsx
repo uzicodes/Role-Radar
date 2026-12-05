@@ -92,7 +92,7 @@ export default function ByokSettingsCard({
 
       {activeKey && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#00574f] bg-[#002824] p-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#00574f] bg-[#00332e] px-3 py-1 text-xs font-mono text-[#A4F002]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#00574f] bg-[#00332e] px-3 py-1 text-xs font-sans text-[#A4F002]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#A4F002]" />
             Active: {activeKey.provider} ••••{activeKey.keyLastFour}
           </span>
@@ -155,7 +155,7 @@ export default function ByokSettingsCard({
             onChange={(event) => setApiKey(event.target.value)}
             disabled={isPending}
             placeholder="Paste your provider API key"
-            className="w-full rounded-lg border border-[#00574f] bg-[#002824] px-3 py-2.5 font-mono text-sm text-[#A4F002] outline-none placeholder:text-[#A4F002]/35 focus:border-[#A4F002]/70 disabled:opacity-60"
+            className="w-full rounded-lg border border-[#00574f] bg-[#002824] px-3 py-2.5 font-sans text-sm text-[#A4F002] outline-none placeholder:text-[#A4F002]/35 focus:border-[#A4F002]/70 disabled:opacity-60"
           />
         </div>
 

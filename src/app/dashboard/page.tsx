@@ -115,7 +115,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#002f2a] border border-[#00574f] text-[11px] font-mono uppercase tracking-wider text-[#A4F002]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#002f2a] border border-[#00574f] text-[11px] font-sans uppercase tracking-wider text-[#A4F002]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#A4F002] animate-pulse" />
               <span>Live Pipeline</span>
             </span>

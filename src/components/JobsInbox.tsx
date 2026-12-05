@@ -106,7 +106,7 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
         {/* Left Section: Context & Active Date Overview */}
         <div className="lg:w-1/4 flex-shrink-0 space-y-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#002824] border border-[#00574f] text-[10px] font-mono uppercase tracking-wider text-[#A4F002]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#002824] border border-[#00574f] text-[10px] font-sans uppercase tracking-wider text-[#A4F002]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#A4F002] animate-pulse" />
               <span>Daily Inbox</span>
             </span>
@@ -135,7 +135,7 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
           <ScrapeHealth />
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#002824] border border-[#00574f] text-xs font-mono text-[#A4F002] shadow-sm">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#002824] border border-[#00574f] text-xs font-sans text-[#A4F002] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#A4F002] animate-pulse" />
               <span>
                 {dateJobs.length} {dateJobs.length === 1 ? "role" : "roles"} found
@@ -223,7 +223,7 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
             different date from the calendar or run the scraper.
           </p>
           <div className="mt-6 flex items-center gap-3">
-            <code className="px-3.5 py-1.5 rounded-lg bg-[#002420] border border-[#00574f] font-mono text-xs text-[#A4F002]">
+            <code className="px-3.5 py-1.5 rounded-lg bg-[#002420] border border-[#00574f] font-sans text-xs text-[#A4F002]">
               npm run scrape
             </code>
           </div>
@@ -264,7 +264,7 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
                   </span>
 
                   <span
-                    className="text-[11px] text-[#A4F002]/60 font-mono shrink-0"
+                    className="text-[11px] text-[#A4F002]/60 font-sans shrink-0"
                     suppressHydrationWarning
                     title={new Date(job.createdAt).toISOString()}
                   >
