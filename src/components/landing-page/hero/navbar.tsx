@@ -8,7 +8,6 @@ import {
 } from "@/components/landing-page/BugReportModal";
 
 const navigationTextStyle = {
-  fontFamily: "Graphik, sans-serif",
   fontSize: "14px",
   fontWeight: 500,
   lineHeight: "20px",

@@ -10,7 +10,7 @@ export const clerkAuthAppearance = {
     colorNeutral: "#F3EDE4",
     colorDanger: "#FDA4AF",
     borderRadius: "1rem",
-    fontFamily: "var(--font-geist-sans), sans-serif",
+    fontFamily: "var(--font-space-grotesk), sans-serif",
   },
   elements: {
     rootBox: "clerk-auth-root",

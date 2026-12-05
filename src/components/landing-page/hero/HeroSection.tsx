@@ -20,7 +20,6 @@ export default function HeroSection() {
           className="mt-6 max-w-4xl text-center"
           style={{
             color: "#e3ded9",
-            fontFamily: "Graphik, sans-serif",
             fontSize: "14px",
             fontWeight: 500,
             letterSpacing: "0.25px",
