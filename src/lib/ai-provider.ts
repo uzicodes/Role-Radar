@@ -20,29 +20,34 @@ interface OpenAiCompatibleConfig {
   maxTokensKey: "max_tokens" | "max_completion_tokens";
 }
 
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openrouter/free";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
+const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || "deepseek-chat";
+
 const OPENAI_COMPATIBLE_PROVIDERS: Record<
   Exclude<AiProvider, "GEMINI">,
   OpenAiCompatibleConfig
 > = {
   [AiProvider.OPENROUTER]: {
     url: "https://openrouter.ai/api/v1/chat/completions",
-    model: "openai/gpt-4o-mini",
+    model: OPENROUTER_MODEL,
     maxTokensKey: "max_tokens",
   },
   [AiProvider.OPENAI]: {
     url: "https://api.openai.com/v1/chat/completions",
-    model: "gpt-4o-mini",
+    model: OPENAI_MODEL,
     maxTokensKey: "max_completion_tokens",
   },
   [AiProvider.DEEPSEEK]: {
     url: "https://api.deepseek.com/chat/completions",
-    model: "deepseek-chat",
+    model: DEEPSEEK_MODEL,
     maxTokensKey: "max_tokens",
   },
 };
 
 const GEMINI_GENERATE_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
 
 const VALIDATION_TIMEOUT_MS = 15_000;
 const COMPLETION_TIMEOUT_MS = 25_000;
@@ -109,6 +114,14 @@ function formatProviderErrorMessage(
 ): string {
   const label = PROVIDER_LABELS[provider];
   const details = getErrorDetails(body);
+
+  if (status === 401 || status === 403 || status === 429) {
+    return "Invalid API key or insufficient quota";
+  }
+
+  if (status === 404) {
+    return "Configured model unavailable for this provider";
+  }
 
   if (
     status === 402 ||

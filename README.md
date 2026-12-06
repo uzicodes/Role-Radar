@@ -137,6 +137,12 @@ RESEND_FROM_EMAIL="RoleRadar <digest@yourdomain.com>"
 # Optional legacy fallback; RESEND_FROM_EMAIL takes precedence.
 EMAIL_FROM=""
 
+# Optional BYOK model overrides
+OPENROUTER_MODEL="openrouter/free"
+GEMINI_MODEL="gemini-2.5-flash"
+OPENAI_MODEL="gpt-4o-mini"
+DEEPSEEK_MODEL="deepseek-chat"
+
 # Cron Endpoint Security
 CRON_SECRET="your-strong-random-secret-token"
 APP_URL="http://localhost:3000"
