@@ -2,13 +2,11 @@ import { AiProvider } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import {
-  MAX_CANDIDATE_JOBS,
+  MAX_DIGEST_JOBS,
   matchJobsForUser,
-  selectCandidateJobs,
+  selectDigestJobs,
   type CandidateJob,
   type MatchedJob,
-  type RadarRule,
-  type RadarPreferences,
   type UserMatchCredentials,
 } from "@/lib/ai-matcher";
 import { getProviderLabel } from "@/lib/ai-provider";
@@ -25,7 +23,6 @@ const USER_BATCH_SIZE = 5;
 interface DigestRecipient extends UserMatchCredentials {
   id: string;
   email: string;
-  radars: RadarRule[];
 }
 
 interface DigestSendOutcome {
@@ -78,7 +75,7 @@ function renderModeBadge(mode: "ai" | "keyword", provider?: AiProvider): string 
 
   return `
     <span style="display: inline-block; background-color: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 9999px; padding: 3px 10px; font-size: 11px; font-weight: 700;">
-      Standard Keyword Match
+      New Job Listings
     </span>
   `;
 }
@@ -261,15 +258,12 @@ async function processUserDigest<T extends CandidateJob>({
   resend: Resend;
   fromAddress: string;
 }): Promise<DigestSendOutcome> {
-  const preferences: RadarPreferences = { radars: recipient.radars };
-  const candidateJobs = selectCandidateJobs(
+  const candidateJobs = selectDigestJobs(
     jobs,
-    preferences,
-    MAX_CANDIDATE_JOBS,
+    MAX_DIGEST_JOBS,
   );
   const matchResult = await matchJobsForUser({
     user: recipient,
-    preferences,
     candidateJobs,
   });
 
@@ -308,9 +302,10 @@ async function processUserDigest<T extends CandidateJob>({
 }
 
 export async function GET(request: Request) {
+  const authHeader = request.headers.get("authorization");
+
   try {
     // 1. Authentication Check: Validate Bearer CRON_SECRET
-    const authHeader = request.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
     if (!cronSecret) {
@@ -352,9 +347,8 @@ export async function GET(request: Request) {
 
     // 4. Verify Resend configuration
     const resendApiKey = process.env.RESEND_API_KEY;
-    // 5. Load only users with active radars and their BYOK credentials.
+    // 5. Load all signed-up users and their BYOK credentials.
     const users = await prisma.user.findMany({
-      where: { radars: { some: { isActive: true } } },
       select: {
         id: true,
         email: true,
@@ -362,28 +356,16 @@ export async function GET(request: Request) {
         encryptedApiKey: true,
         iv: true,
         authTag: true,
-        radars: {
-          where: { isActive: true },
-          select: {
-            title: true,
-            keywords: true,
-            excludeKeywords: true,
-            locations: true,
-            remoteOnly: true,
-          },
-        },
       },
     });
 
-    const recipients: DigestRecipient[] = users.filter(
-      (user) => user.radars.length > 0,
-    );
+    const recipients: DigestRecipient[] = users;
 
     if (recipients.length === 0) {
-      console.log("[Daily Digest] No users have active radars; skipping dispatch.");
+      console.log("[Daily Digest] No signed-up users; skipping dispatch.");
       return NextResponse.json({
         success: true,
-        message: "No active radar recipients",
+        message: "No signed-up users",
         count: jobs.length,
         candidateCount: 0,
         recipients: 0,
@@ -417,7 +399,7 @@ export async function GET(request: Request) {
     let candidateCount = 0;
     let firstEmailId: string | undefined;
 
-    // 6. Filter each user's candidate pool and match independently.
+    // 6. Rank and summarize the same capped job list independently for each user.
     for (const batch of batches) {
       const results = await Promise.allSettled(
         batch.map((recipient) =>

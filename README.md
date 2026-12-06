@@ -20,14 +20,13 @@
 
 ## Overview
 
-**Role-Radar** eliminates the daily grind of manually checking multiple job boards. Users configure custom search radars—filtering by target role titles, tech stack keywords, work mode, and location—and automated background pipelines scrape, deduplicate, and deliver curated openings straight to their inbox every morning.
+**Role-Radar** eliminates the daily grind of manually checking multiple job boards. Automated background pipelines scrape and deduplicate new postings, then deliver a capped daily digest to every signed-up user.
 
 ### Key Capabilities
-- **Custom Search Radars:** Define role titles, required/excluded keywords, remote/hybrid filters, and target locations per radar profile.
 - **Automated Scraping Pipeline:** Scheduled GitHub Actions cron workflows trigger secure ingestion endpoints to fetch fresh postings across configured job sources.
 - **Smart Deduplication:** Normalizes job URLs and company/title signatures in PostgreSQL so users never receive repeat alerts for reposted roles.
-- **Daily Email Digests:** Clean, responsive HTML digests dispatched via **Resend** summarizing new matches since the previous run.
-- **Protected Dashboard:** Full user isolation and session management powered by **Clerk** (`src/proxy.ts` route protection) with instant radar management.
+- **Daily Email Digests:** Clean, responsive HTML digests dispatched via **Resend** with the newest scraped jobs, optionally ranked and summarized using a user's encrypted BYOK AI key.
+- **Protected Dashboard:** Session management powered by **Clerk** (`src/proxy.ts` route protection) with encrypted AI provider key settings.
 
 ---
 
@@ -39,7 +38,7 @@
 | **Language** | TypeScript | End-to-end type safety across UI, cron endpoints, and DB queries |
 | **Styling** | Tailwind CSS | Responsive dark-mode UI and custom landing page animations |
 | **Authentication** | Clerk | Modal sign-in/sign-up flows, session management, and route protection |
-| **Database & ORM** | Neon PostgreSQL + Prisma | Relational persistence for users, radars, scraped jobs, and digest logs |
+| **Database & ORM** | Neon PostgreSQL + Prisma | Relational persistence for users and scraped jobs |
 | **Scheduling** | GitHub Actions | Automated daily cron triggers for scraping and email dispatch |
 | **Transactional Email** | Resend | High-deliverability daily job digest emails |
 | **Deployment** | Vercel | Edge/serverless hosting and preview deployments |
@@ -70,12 +69,12 @@ role-radar/
 │   └── workflows/
 │       └── daily-radar.yml        # Scheduled cron workflow for scraping & digests
 ├── prisma/
-│   └── schema.prisma              # Database models (User, Radar, JobListing, DigestLog)
+│   └── schema.prisma              # Database models (User, Job, ScrapeRun)
 ├── public/                        # Static assets & SVGs
 ├── src/
 │   ├── app/
 │   │   ├── (dashboard)/
-│   │   │   └── dashboard/         # Protected user dashboard & radar configuration
+│   │   │   └── dashboard/         # Protected user dashboard and BYOK settings
 │   │   ├── api/
 │   │   │   ├── cron/              # Secured cron endpoints (scrape & digest dispatch)
 │   │   │   └── webhooks/          # Clerk user sync webhooks

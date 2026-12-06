@@ -9,14 +9,14 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: "How does Role-Radar find and filter jobs?",
+    question: "How does Role-Radar find and deliver jobs?",
     answer:
-      "Role-Radar runs automated daily scraping pipelines across Greenhouse, Lever, Ashby, Workable, and curated tech career boards. Every discovered role passes through URL and title deduplication before saving to Neon PostgreSQL, so you never see reposted listings twice.",
+      "Role-Radar runs automated daily scraping pipelines across Greenhouse, Lever, Ashby, Workable, and curated tech career boards. New listings are deduplicated, then the newest roles are sent to every signed-up user in a capped daily digest.",
   },
   {
     question: "Do I need an AI API key to use Role-Radar?",
     answer:
-      "No — Role-Radar works out of the box using fast SQL and keyword matching. Adding your own API key simply unlocks semantic AI fit scoring, relevance ranking, and tailored 1–2 sentence digest summaries for every matched role.",
+      "No — without an API key, Role-Radar sends a standard list of new jobs. Adding your own API key lets your chosen AI provider rank and summarize those jobs in the digest.",
   },
   {
     question:
@@ -32,17 +32,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "What happens if my API key runs out of credits or fails?",
     answer:
-      "If your provider returns an invalid-key, rate-limit, or exhausted-credit error, Role-Radar catches it cleanly and automatically falls back to standard keyword matching for that run so you never miss your daily digest.",
+      "If your provider returns an invalid-key, rate-limit, or exhausted-credit error, Role-Radar catches it cleanly and falls back to sending the standard list of new jobs.",
   },
   {
     question: "When are daily job digests sent?",
     answer:
-      "Automated pipelines scan career boards throughout the day and dispatch one consolidated digest email of new matches straight to your inbox via Resend.",
+      "Automated pipelines scan career boards throughout the day and dispatch one consolidated digest email of new jobs straight to your inbox via Resend.",
   },
   {
     question: "Is Role-Radar free to use?",
     answer:
-      "Yes — you can run Role-Radar purely on built-in keyword matching at zero cost, or connect your own free-tier or pay-as-you-go API key from providers like Google Gemini or OpenRouter.",
+      "Yes — you can receive the standard job digest at no AI-provider cost, or connect your own free-tier or pay-as-you-go API key from providers like Google Gemini or OpenRouter for AI ranking and summaries.",
   },
 ];
 
@@ -74,7 +74,7 @@ export default function FaqSection() {
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
             Everything you need to know about automated job scraping, BYOK AI
-            matching, and daily email digests.
+            ranking, and daily email digests.
           </p>
         </div>
 
