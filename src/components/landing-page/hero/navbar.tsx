@@ -54,13 +54,6 @@ export default function Navbar() {
             >
               FAQs
             </Link>
-            <Link
-              className="transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
-              href="/#contacts"
-              style={navigationTextStyle}
-            >
-              CONTACTS
-            </Link>
             <BugReportTrigger
               className="cursor-pointer transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
               style={navigationTextStyle}

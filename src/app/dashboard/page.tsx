@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
 import JobsInbox from "@/components/JobsInbox";
 import ByokSettingsCard from "@/components/dashboard/ByokSettingsCard";
+import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/currentUser";
 
@@ -77,30 +77,7 @@ async function ByokSettings() {
 export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#00403A] text-[#A4F002] flex flex-col font-sans selection:bg-[#A4F002]/30 selection:text-[#A4F002]">
-      <header className="sticky top-4 z-30 w-full px-4">
-        <div className="max-w-5xl mx-auto h-16 px-5 sm:px-7 flex items-center justify-between rounded-full border border-[#00574f]/70 bg-[#00332e]/90 shadow-lg shadow-black/10 backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo.webp"
-              alt="RoleRadar logo"
-              width={40}
-              height={40}
-              className="h-10 w-10 object-contain"
-            />
-            <span className="font-extrabold text-xl tracking-tight text-[#A4F002]">
-              RoleRadar
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#002f2a] border border-[#00574f] text-[11px] font-sans uppercase tracking-wider text-[#A4F002]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#A4F002] animate-pulse" />
-              <span>Live Pipeline</span>
-            </span>
-            <UserButton />
-          </div>
-        </div>
-      </header>
+      <DashboardNavbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         <Suspense fallback={null}>
