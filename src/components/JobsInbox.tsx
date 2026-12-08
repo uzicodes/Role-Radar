@@ -276,13 +276,20 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
                 <h3 className="text-base font-bold text-white group-hover:text-[#A4F002] transition-colors line-clamp-2 leading-snug mb-3">
                   {job.title}
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#002824] border border-[#00574f] text-[10px] font-bold text-[#A4F002]/90">
-                  {roleCategory}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#002824] border border-[#00574f] text-[10px] font-bold text-[#A4F002]/90">
+                    {roleCategory}
+                  </span>
+                  {job.experienceRequired?.trim() && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-400/10 text-sky-300 border border-sky-400/30">
+                      {job.experienceRequired.trim()}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Bottom Row: Company & Salary (Left) & View Role Button (Right) */}
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#00574f]/50">
+              <div className="mt-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   {job.company && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-[#002622] text-[#A4F002] border border-[#00574f] min-w-0 max-w-full">
@@ -322,11 +329,6 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
                     </span>
                   )}
 
-                  {job.experienceRequired?.trim() && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#002824] text-[#A4F002]/80 border border-[#00574f] shrink-0">
-                      {job.experienceRequired.trim()}
-                    </span>
-                  )}
                 </div>
 
                 <a
