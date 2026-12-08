@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import Groq from 'groq-sdk';
 import { tryFetchAtsJobs, type RawScrapedJob } from './atsAdapter';
 import { TARGET_URLS } from './targets';
+import { normalizeJobDescriptionUrl } from '../src/lib/normalizeJobDescriptionUrl';
 import type { Browser, BrowserContext, Page } from 'patchright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,12 @@ function getBoardName(url: string): string {
     if (slug) return decodeURIComponent(slug);
   }
   return parsedUrl.hostname.replace(/^www\./i, '');
+}
+
+function isApplicationActionLabel(text: string): boolean {
+  return /^(?:apply\b.*|submit\b.*|start application\b.*|continue application\b.*)$/i.test(
+    text.replace(/\s+/g, ' ').trim(),
+  );
 }
 
 function formatAtsJobs(jobs: RawScrapedJob[]): string {
@@ -241,24 +248,34 @@ async function runScraper(): Promise<void> {
 
           // Extract visible body text and annotate links with their URLs (stripping boilerplate)
           console.log('🔍 Stripping boilerplate elements and extracting page content...');
-          extractedContent = await page.evaluate(() => {
+          const pageContent = await page.evaluate(() => {
             // Remove boilerplate elements from the DOM (retaining nav and aside)
             document
               .querySelectorAll('header, footer, script, style, noscript, iframe')
               .forEach((el) => el.remove());
 
-            // Annotate remaining anchor tags with their resolved URLs
+            const pageLinks: { id: number; text: string; href: string }[] = [];
             const anchors = document.querySelectorAll('a');
-            anchors.forEach((a) => {
+            anchors.forEach((a, id) => {
               const href = a.href;
               const text = a.textContent?.trim() || '';
               if (href && text) {
-                a.textContent = `${text} [LINK: ${href}]`;
+                pageLinks.push({ id, text, href });
+                a.textContent = `${text} [LINK_REF:${id}]`;
               }
             });
 
-            return document.body?.innerText || '';
+            return { content: document.body?.innerText || '', links: pageLinks };
           });
+          const linksById = new Map(pageContent.links.map((link) => [link.id, link]));
+          extractedContent = pageContent.content.replace(
+            /\[LINK_REF:(\d+)\]/g,
+            (_marker, id: string) => {
+              const link = linksById.get(Number(id));
+              if (!link || isApplicationActionLabel(link.text)) return '';
+              return `[LINK: ${normalizeJobDescriptionUrl(link.href)}]`;
+            },
+          );
         }
 
         console.log(`📊 Extracted ~${extractedContent.length} characters of text from page.`);
@@ -283,7 +300,7 @@ Each job object in the array must strictly match this schema:
 - "location": (string or null) Job location (e.g. "Remote", "Dhaka, Bangladesh"), or null if not found
 - "salary": (string or null) Salary or compensation range if mentioned, otherwise null
 - "experienceRequired": (string or null) Extract a concise normalized requirement only when years of experience are explicitly stated in the job listing or snippet (e.g. "2+ yrs", "1-3 yrs", "3 yrs", "0-1 yrs"). Return null if no experience is required (e.g. "No experience required", "Freshers welcome") or if years are not mentioned. Never guess or infer from seniority titles alone.
-- "link": (string) Direct job application or detail link. Use the link provided in "[LINK: ...]" next to the job title or button. If not found, use the target page URL.
+- "link": (string) Public job description/detail page URL only; never an application form URL. Prefer a job title/details link and never use an Apply or Submit button link. If no detail link is present, use the target page URL.
 - "matchScore": (number between 1 and 100 or null) Estimated relevance score based on tech/software engineering roles (e.g. 85 for software/dev roles, lower or null if general).
 
 CRITICAL REQUIREMENT:
@@ -371,6 +388,7 @@ Expected Format:
                 body: JSON.stringify({
                   jobs: jobs.map((job) => ({
                     ...job,
+                    link: normalizeJobDescriptionUrl(job.link),
                     experienceRequired: job.experienceRequired ?? null,
                   })),
                 }),

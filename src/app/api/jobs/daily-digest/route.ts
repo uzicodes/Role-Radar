@@ -10,6 +10,7 @@ import {
   type UserMatchCredentials,
 } from "@/lib/ai-matcher";
 import { getProviderLabel } from "@/lib/ai-provider";
+import { normalizeJobDescriptionUrl } from "@/lib/normalizeJobDescriptionUrl";
 import {
   categorizeJobRole,
   ROLE_CATEGORIES,
@@ -129,7 +130,7 @@ function buildDigestEmailHtml<T extends CandidateJob>({
                 const experienceRequiredSafe = job.experienceRequired?.trim()
                   ? escapeHtml(job.experienceRequired.trim())
                   : null;
-                const linkSafe = escapeHtml(job.link);
+                const linkSafe = escapeHtml(normalizeJobDescriptionUrl(job.link));
                 const aiSummarySafe = job.aiSummary
                   ? escapeHtml(job.aiSummary)
                   : null;

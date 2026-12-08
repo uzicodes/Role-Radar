@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { normalizeJobDescriptionUrl } from '@/lib/normalizeJobDescriptionUrl';
 
 type IncomingJob = Record<string, unknown> & {
   description?: string | null;
@@ -156,7 +157,7 @@ export async function POST(req: Request) {
         location: job.location ? String(job.location) : null,
         salary: job.salary ? String(job.salary) : null,
         experienceRequired: normalizeExperienceRequired(job.experienceRequired),
-        link: String(job.link),
+        link: normalizeJobDescriptionUrl(String(job.link)),
         matchScore:
           job.matchScore !== null && job.matchScore !== undefined
             ? Number(job.matchScore)

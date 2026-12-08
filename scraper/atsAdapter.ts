@@ -1,3 +1,5 @@
+import { normalizeJobDescriptionUrl } from '../src/lib/normalizeJobDescriptionUrl';
+
 export interface RawScrapedJob {
   title: string;
   company: string;
@@ -191,7 +193,7 @@ function makeJob(
     location: locationValue(location),
     salary: null,
     experienceRequired: null,
-    link: normalizedLink,
+    link: normalizeJobDescriptionUrl(normalizedLink),
     matchScore: null,
     description: textValue(description) ?? '',
     department: textValue(metadata.department),
@@ -258,7 +260,7 @@ export async function tryFetchAtsJobs(
   if (!result.ok) return { handled: false, jobs: [] };
 
   let records: unknown[] | null;
-  let jobs: RawScrapedJob[];
+  let jobs: RawScrapedJob[] | undefined;
 
   switch (endpoint.provider) {
     case 'Greenhouse':

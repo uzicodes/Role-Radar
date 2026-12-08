@@ -8,6 +8,7 @@ import {
   type RoleCategory,
 } from "@/lib/categorizeRole";
 import ScrapeHealth from "./ScrapeHealth";
+import { normalizeJobDescriptionUrl } from "@/lib/normalizeJobDescriptionUrl";
 
 export interface JobItem {
   id: string;
@@ -332,7 +333,7 @@ export default function JobsInbox({ jobs }: JobsInboxProps) {
                 </div>
 
                 <a
-                  href={job.link}
+                  href={normalizeJobDescriptionUrl(job.link)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-lg text-xs font-extrabold bg-[#A4F002] hover:bg-[#b7ff1f] text-[#00403A] transition-all shadow-md shrink-0 active:scale-95 ml-auto"
