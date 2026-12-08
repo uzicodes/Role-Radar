@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#F3EDE4]">
+    <div className="flex min-h-screen flex-col bg-[#F3EDE4] text-[#00403A]">
       <Navbar />
       <main className="flex-1 pt-[76px]">
         <FaqSection />
       </main>
-      <footer className="border-t border-white/10 bg-[#09090B] py-8 text-center text-xs text-zinc-500">
+      <footer className="border-t border-[#00403A]/10 py-8 text-center text-xs text-[#00403A]/60">
         RoleRadar &bull; Automated Career Intelligence
       </footer>
     </div>

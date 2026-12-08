@@ -54,25 +54,20 @@ export default function FaqSection() {
     <section
       id="faq"
       aria-labelledby={`${baseId}-heading`}
-      className="relative scroll-mt-24 bg-[#09090B] py-16 text-white sm:py-24"
+      className="relative scroll-mt-24 bg-[#F3EDE4] py-16 text-[#00403A] sm:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#00403A]/20 to-transparent"
-      />
-
       <div className="relative mx-auto max-w-4xl px-6">
         <div className="mb-12 text-center">
-          <span className="inline-flex items-center rounded-full border border-[#55DD4A]/30 bg-[#55DD4A]/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#55DD4A]">
+          <span className="inline-flex items-center rounded-full border border-[#00403A]/20 bg-[#00403A]/5 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#00403A]">
             FAQ
           </span>
           <h2
             id={`${baseId}-heading`}
-            className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl"
+            className="mt-4 text-3xl font-bold tracking-tight text-[#00403A] sm:text-4xl"
           >
             Frequently Asked Questions
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#00403A]/70 sm:text-base">
             Everything you need to know about automated job scraping, BYOK AI
             ranking, and daily email digests.
           </p>
@@ -87,10 +82,10 @@ export default function FaqSection() {
             return (
               <div
                 key={item.question}
-                className={`rounded-2xl border bg-[#121215] transition-colors duration-200 ${
+                className={`rounded-2xl border bg-white/50 transition-colors duration-200 ${
                   isOpen
-                    ? "border-[#55DD4A]/45 shadow-lg shadow-[#55DD4A]/5"
-                    : "border-white/10 hover:border-white/20"
+                    ? "border-[#00403A]/40 shadow-lg shadow-[#00403A]/10"
+                    : "border-[#00403A]/15 hover:border-[#00403A]/30"
                 }`}
               >
                 <button
@@ -99,17 +94,17 @@ export default function FaqSection() {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A]"
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00403A]"
                 >
-                  <span className="text-base font-semibold text-white sm:text-[17px]">
+                  <span className="text-base font-semibold text-[#00403A] sm:text-[17px]">
                     {item.question}
                   </span>
                   <span
                     aria-hidden="true"
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                       isOpen
-                        ? "rotate-45 border-[#55DD4A]/40 bg-[#55DD4A]/15 text-[#55DD4A]"
-                        : "border-white/10 bg-white/5 text-zinc-400"
+                        ? "rotate-45 border-[#00403A]/30 bg-[#00403A]/10 text-[#00403A]"
+                        : "border-[#00403A]/15 bg-[#00403A]/5 text-[#00403A]/60"
                     }`}
                   >
                     <svg
@@ -139,7 +134,7 @@ export default function FaqSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="border-t border-white/5 px-6 pb-5 pt-4 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
+                    <p className="border-t border-[#00403A]/10 px-6 pb-5 pt-4 text-sm leading-relaxed text-[#00403A]/70 sm:text-[15px]">
                       {item.answer}
                     </p>
                   </div>

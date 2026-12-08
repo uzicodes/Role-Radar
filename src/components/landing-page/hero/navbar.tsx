@@ -21,7 +21,7 @@ export default function Navbar() {
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/5 bg-[#00403A]/90 backdrop-blur-md">
         <nav
           aria-label="Main navigation"
-          className="relative mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6"
+          className="relative mx-auto flex min-h-[76px] w-full max-w-[1440px] flex-wrap items-center justify-between px-4 py-2 sm:px-6 md:h-[76px] md:flex-nowrap md:py-0"
         >
           <Link
             aria-label="RoleRadar home"
@@ -42,10 +42,10 @@ export default function Navbar() {
           <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
             <Link
               className="transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
-              href="/#how-it-works"
+              href="/how-it-works"
               style={navigationTextStyle}
             >
-              HOW IT WORK&apos;S
+              HOW IT WORKS
             </Link>
             <Link
               className="transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
@@ -62,13 +62,22 @@ export default function Navbar() {
             </BugReportTrigger>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="order-3 flex w-full items-center justify-center gap-8 pb-1 md:hidden">
             <Link
-              className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#566053] px-2.5 text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A] md:hidden"
+              className="text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
+              href="/how-it-works"
+            >
+              HOW IT WORKS
+            </Link>
+            <Link
+              className="text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
               href="/faq"
             >
               FAQs
             </Link>
+          </div>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
             <BugReportTrigger
               className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#566053] px-2.5 text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A] md:hidden"
             >

@@ -46,14 +46,14 @@ export default function DashboardNavbar() {
           <div className="order-3 flex w-full items-center justify-center gap-5 overflow-x-auto pb-1 md:absolute md:left-1/2 md:order-none md:w-auto md:-translate-x-1/2 md:pb-0">
             <Link
               className={`${navigationClassName} text-[10px] sm:text-xs md:text-sm`}
-              href="/#how-it-works"
+              href="/how-it-works"
               style={navigationTextStyle}
             >
               HOW IT WORKS
             </Link>
             <Link
               className={`${navigationClassName} text-[10px] sm:text-xs md:text-sm`}
-              href="/#faq"
+              href="/faq"
               style={navigationTextStyle}
             >
               FAQs
