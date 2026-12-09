@@ -63,9 +63,9 @@ export default function FaqSection() {
           </span>
           <h2
             id={`${baseId}-heading`}
-            className="mt-4 text-3xl font-bold tracking-tight text-[#00403A] sm:text-4xl"
+            className="mt-4 text-3xl font-extrabold tracking-tight text-[#00403A] sm:text-4xl"
           >
-            Frequently Asked Questions
+            FREQUENTLY ASKED QUESTIONS
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#00403A]/70 sm:text-base">
             Everything you need to know about automated job scraping, BYOK AI

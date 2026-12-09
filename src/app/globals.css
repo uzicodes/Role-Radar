@@ -40,17 +40,8 @@ body {
   font-family: var(--font-space-grotesk), sans-serif;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 .font-monarch {
-  font-family: "Monarch", Arial, Helvetica, sans-serif;
+  font-family: "Monarch", sans-serif;
 }
 
 @property --a {
@@ -247,6 +238,34 @@ h6 {
   width: 100%;
 }
 
+.pipeline-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 650ms ease-out,
+    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pipeline-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pipeline-line {
+  stroke: #55dd4a;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-dashoffset 850ms ease-out;
+}
+
+.pipeline-reveal.is-visible .pipeline-line {
+  stroke-dashoffset: 0;
+}
+
 .clerk-auth-page {
   background: #00403a;
 }
@@ -363,5 +382,16 @@ h6 {
 
   .floo-crowd-art {
     animation: none !important;
+  }
+
+  .pipeline-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .pipeline-line {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
   }
 }

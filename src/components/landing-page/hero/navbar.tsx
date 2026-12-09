@@ -2,10 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Show, UserButton } from "@clerk/nextjs";
-import {
-  BugReportModalProvider,
-  BugReportTrigger,
-} from "@/components/landing-page/BugReportModal";
 
 const navigationTextStyle = {
   fontSize: "14px",
@@ -17,12 +13,11 @@ const navigationTextStyle = {
 
 export default function Navbar() {
   return (
-    <BugReportModalProvider>
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/5 bg-[#00403A]/90 backdrop-blur-md">
-        <nav
-          aria-label="Main navigation"
-          className="relative mx-auto flex min-h-[76px] w-full max-w-[1440px] flex-wrap items-center justify-between px-4 py-2 sm:px-6 md:h-[76px] md:flex-nowrap md:py-0"
-        >
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-white/5 bg-[#00403A]/90 backdrop-blur-md">
+      <nav
+        aria-label="Main navigation"
+        className="relative mx-auto flex min-h-[76px] w-full max-w-[1440px] flex-wrap items-center justify-between px-4 py-2 sm:px-6 md:h-[76px] md:flex-nowrap md:py-0"
+      >
           <Link
             aria-label="RoleRadar home"
             className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight text-[#F3EDE4] sm:text-[22px]"
@@ -54,12 +49,13 @@ export default function Navbar() {
             >
               FAQs
             </Link>
-            <BugReportTrigger
+            <Link
+              href="/bug-report"
               className="cursor-pointer transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55DD4A]"
               style={navigationTextStyle}
             >
               BUG REPORT
-            </BugReportTrigger>
+            </Link>
           </div>
 
           <div className="order-3 flex w-full items-center justify-center gap-8 pb-1 md:hidden">
@@ -78,11 +74,12 @@ export default function Navbar() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <BugReportTrigger
+            <Link
+              href="/bug-report"
               className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#566053] px-2.5 text-xs font-medium tracking-[0.25px] text-[#e3ded9] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55DD4A] md:hidden"
             >
               BUG REPORT
-            </BugReportTrigger>
+            </Link>
             <Suspense
               fallback={
                 <Link
@@ -112,8 +109,7 @@ export default function Navbar() {
               </Show>
             </Suspense>
           </div>
-        </nav>
-      </header>
-    </BugReportModalProvider>
+      </nav>
+    </header>
   );
 }

@@ -3,10 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
-import {
-  BugReportModalProvider,
-  BugReportTrigger,
-} from "@/components/landing-page/BugReportModal";
 
 const navigationTextStyle = {
   fontSize: "14px",
@@ -21,12 +17,11 @@ const navigationClassName =
 
 export default function DashboardNavbar() {
   return (
-    <BugReportModalProvider>
-      <header className="sticky top-4 z-30 w-full px-4">
-        <nav
-          aria-label="Main navigation"
-          className="relative mx-auto flex min-h-16 w-full max-w-5xl flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-[#00574f]/70 bg-[#00332e]/90 px-4 py-2 shadow-lg shadow-black/10 backdrop-blur-md sm:rounded-full sm:px-7 md:h-16 md:flex-nowrap md:py-0"
-        >
+    <header className="sticky top-4 z-30 w-full px-4">
+      <nav
+        aria-label="Main navigation"
+        className="relative mx-auto flex min-h-16 w-full max-w-5xl flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-[#00574f]/70 bg-[#00332e]/90 px-4 py-2 shadow-lg shadow-black/10 backdrop-blur-md sm:rounded-full sm:px-7 md:h-16 md:flex-nowrap md:py-0"
+      >
           <Link
             aria-label="RoleRadar home"
             className="flex shrink-0 items-center gap-3 text-xl font-extrabold tracking-tight text-[#A4F002]"
@@ -58,19 +53,19 @@ export default function DashboardNavbar() {
             >
               FAQs
             </Link>
-            <BugReportTrigger
-              className={`${navigationClassName} cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[10px] sm:text-xs md:text-sm`}
+            <Link
+              href="/bug-report"
+              className={`${navigationClassName} whitespace-nowrap text-[10px] sm:text-xs md:text-sm`}
               style={navigationTextStyle}
             >
               BUG REPORT
-            </BugReportTrigger>
+            </Link>
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <UserButton />
           </div>
-        </nav>
-      </header>
-    </BugReportModalProvider>
+      </nav>
+    </header>
   );
 }

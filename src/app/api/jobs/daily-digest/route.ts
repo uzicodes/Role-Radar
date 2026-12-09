@@ -207,7 +207,7 @@ function buildDigestEmailHtml<T extends CandidateJob>({
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>RoleRadar Daily Digest</title>
       </head>
-      <body style="margin: 0; padding: 0; background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #38bdf8;">
+      <body style="margin: 0; padding: 0; background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #38bdf8;">
         <div style="max-width: 620px; margin: 0 auto; padding: 28px 16px;">
           <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.5);">
             
